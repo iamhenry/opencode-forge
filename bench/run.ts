@@ -23,6 +23,8 @@ import { runPipeline, SdkSessionRunner, SessionGuard, DEFAULT_CONFIG } from "../
 import type { ForgeContract, ForgeConfig } from "../src/types.ts";
 import type { PipelineEvent } from "../src/pipeline.ts";
 import { BENCH_CASES, getCase, type BenchCase } from "./cases.ts";
+import { CAPABILITY_CASES, HOLDOUT_ID } from "./capability-cases.ts";
+import { aggregateTwoRuns, validateCapabilityRecord, type CapabilityRunRecord, CAPABILITY_SCHEMA } from "./capability.ts";
 import { createWorkspace, captureWorkspaceState } from "./workspace.ts";
 import { gradeCase, deriveCriteria, type CaseOutcome, type EventRecord } from "./rubric.ts";
 import { assembleReport, validateReportShape } from "./report.ts";
@@ -58,8 +60,17 @@ const keepWorkspaces = flags["keep-workspaces"] === true;
 const acceptBaseline = flags["accept-baseline"] === true;
 const reportPath = typeof flags["report"] === "string" ? path.resolve(flags["report"] as string) : DEFAULT_REPORT;
 const caseFilter = typeof flags["cases"] === "string" ? (flags["cases"] as string).split(",").map((s) => s.trim()).filter(Boolean) : null;
+const capabilityMode = flags["capability"] === true;
+if (capabilityMode && caseFilter) {
+  console.error("bench: --cases cannot be combined with --capability; capability comparisons require the complete frozen case set");
+  process.exit(1);
+}
 
-const selected = caseFilter ? caseFilter.map(getCase).filter((c): c is BenchCase => c !== undefined) : BENCH_CASES;
+const selected = caseFilter
+  ? caseFilter.map(getCase).filter((c): c is BenchCase => c !== undefined)
+  : capabilityMode
+    ? CAPABILITY_CASES
+    : BENCH_CASES;
 if (selected.length < 2) {
   console.error("bench: at least 2 cases are required for a report (use --cases a,b)");
   process.exit(1);
@@ -166,12 +177,21 @@ async function main() {
   let cases: (CaseOutcome & { grade: ReturnType<typeof gradeCase> })[];
   try {
     cases = [];
+    const runsPerCase = capabilityMode ? 2 : 1;
     for (const caseDef of selected) {
-      cases.push(await runCase(caseDef, client));
+      for (let i = 0; i < runsPerCase; i++) {
+        if (capabilityMode) log(`case ${caseDef.id}: run ${i + 1}/2`);
+        cases.push(await runCase(caseDef, client));
+      }
     }
   } finally {
     await server.close();
     log("server closed");
+  }
+
+  if (capabilityMode) {
+    await runCapabilityMode(cases, { startedAt, forgeVersion, forgeCommit });
+    return;
   }
 
   const report = assembleReport(
@@ -221,3 +241,91 @@ main().catch((e) => {
   console.error(`bench: BLOCKED — ${(e as Error).message}`);
   process.exit(1);
 });
+
+// ---- Capability mode: 2 runs per case, sanitized capability record ----
+
+const CHAMPION_DIR = path.join(REPO_ROOT, "bench", "champion");
+const DEFAULT_CAPABILITY_REPORT = path.join(REPO_ROOT, "bench", "reports", "capability-last.json");
+
+function capabilityReportPath(): string {
+  return typeof flags["report"] === "string" ? path.resolve(flags["report"] as string) : DEFAULT_CAPABILITY_REPORT;
+}
+
+/** Frozen champion record for model drift comparison, if one exists. */
+async function loadChampionRecord(): Promise<CapabilityRunRecord | null> {
+  const championPath = path.join(CHAMPION_DIR, "capability.json");
+  try {
+    return JSON.parse(await readFile(championPath, "utf8")) as CapabilityRunRecord;
+  } catch {
+    return null;
+  }
+}
+
+async function runCapabilityMode(
+  cases: (CaseOutcome & { grade: ReturnType<typeof gradeCase> })[],
+  meta: { startedAt: string; forgeVersion: string; forgeCommit: string },
+): Promise<void> {
+  if (flags["accept-baseline"] === true) {
+    console.error("bench: --accept-baseline does not apply to capability mode (champion freeze is bench:freeze-champion)");
+    process.exit(1);
+  }
+  // Group the 2 runs per case produced above and assert the invariant.
+  const runsRequired = 2;
+  const byCase = new Map<string, (CaseOutcome & { grade: ReturnType<typeof gradeCase> })[]>();
+  for (const c of cases) {
+    const list = byCase.get(c.caseId) ?? [];
+    list.push(c);
+    byCase.set(c.caseId, list);
+  }
+  for (const [id, runs] of byCase) {
+    if (runs.length !== runsRequired) {
+      console.error(`bench: capability mode needs exactly ${runsRequired} runs of case ${id}, got ${runs.length}`);
+      process.exit(1);
+    }
+  }
+
+  const champion = await loadChampionRecord();
+  const record: CapabilityRunRecord = {
+    capability_schema: CAPABILITY_SCHEMA,
+    forge_version: meta.forgeVersion,
+    forge_commit: meta.forgeCommit,
+    models: { worker: workerModel, judge: judgeModel },
+    model_drift: {
+      worker_changed: champion !== null && champion.models.worker !== workerModel,
+      judge_changed: champion !== null && champion.models.judge !== judgeModel,
+      worker: workerModel,
+      judge: judgeModel,
+    },
+    started_at: meta.startedAt,
+    cases: CAPABILITY_CASES.flatMap((caseDef) => {
+      const runs = byCase.get(caseDef.id) ?? [];
+      if (runs.length !== runsRequired) return [];
+      const outcomes = runs.map((r) => ({ ...r, grade: r.grade }));
+      const aggregate = aggregateTwoRuns(caseDef, outcomes, caseDef.id === HOLDOUT_ID);
+      return [aggregate];
+    }),
+  };
+
+  if (record.cases.length !== CAPABILITY_CASES.length) {
+    console.error("bench: capability record incomplete — refusing to write");
+    process.exit(1);
+  }
+
+  // Summary: holdout excluded from the per-case dev summary, shown separately.
+  const devCases = record.cases.filter((c) => !c.is_holdout);
+  const holdout = record.cases.find((c) => c.is_holdout);
+  const fmtCase = (c: { case_id: string; both_runs_passed: boolean; any_run_passed: boolean; runs: { attempts: number }[] }) =>
+    `${c.case_id}: ${c.both_runs_passed ? "2/2" : c.any_run_passed ? "1/2" : "0/2"} runs passed (attempts ${c.runs.map((r) => r.attempts).join(",")})`;
+  log(`capability dev cases:\n${devCases.map((c) => `  ${fmtCase(c)}`).join("\n")}`);
+  if (holdout) log(`holdout (promotion-only, not in dev summary): ${fmtCase(holdout)}`);
+  if (record.model_drift.worker_changed || record.model_drift.judge_changed) {
+    log(`model drift vs champion: worker_changed=${record.model_drift.worker_changed} judge_changed=${record.model_drift.judge_changed}`);
+  } else {
+    log("model drift vs champion: none");
+  }
+
+  const outPath = capabilityReportPath();
+  await mkdir(path.dirname(outPath), { recursive: true });
+  await writeFile(outPath, JSON.stringify(validateCapabilityRecord(record), null, 2) + "\n");
+  log(`capability record written: ${outPath}`);
+}

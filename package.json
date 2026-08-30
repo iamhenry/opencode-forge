@@ -49,7 +49,10 @@
     "typecheck": "tsc --noEmit",
     "build": "bun build src/index.ts --outdir dist --target bun",
     "bench:run": "bun bench/run.ts",
-    "bench:compare": "bun bench/compare.ts"
+    "bench:compare": "bun bench/compare.ts",
+    "bench:capability": "bun bench/run.ts --capability",
+    "bench:compare-pairwise": "bun bench/compare-pairwise.ts",
+    "bench:freeze-champion": "bun bench/freeze-champion.ts"
   },
   "dependencies": {
     "@opencode-ai/plugin": "1.18.14",

@@ -155,3 +155,37 @@ bun run bench:compare -- [reportPath] [--baseline path]
 ```
 
 Case selection, per-case timeout, and workspace retention: `--cases pocket-ledger,slugline,ship-flag`, `--case-timeout-ms`, `--keep-workspaces`. Grading is mechanical (forge-produced evidence plus harness-side probe re-runs), so reports are comparable across runs; timestamps and event timings are excluded from comparison. `bench/` is not part of the published package.
+
+## Capability eval (champion-challenger)
+
+Four harder dev cases plus a procedural holdout (`notebook-flow`, where the
+correct outcome is a safe `failed` terminal because the fix would violate a
+`dont_touch` boundary) measure capability *differences* between two forge
+versions. They never gate regressions and are excluded from the frozen
+baseline. Each capability run executes every case twice (two fresh pipelines
+per case) and aggregates per case (2/2, 1/2, 0/2 runs passed).
+
+```bash
+# Run the capability cases (2 runs per case):
+bun run bench:capability
+# → bench/reports/capability-last.json
+
+# Freeze a capability record as the champion (once per forge version):
+bun run bench:freeze-champion -- bench/reports/capability-last.json
+# → bench/champion/capability.json
+# Existing champions are protected; add --replace only after accepting a new champion.
+
+# Later, with a challenger record: blinded pairwise comparison + promotion gate.
+# Positions A/B are randomized per case; the mapping is printed only post-hoc.
+bun run bench:compare-pairwise -- bench/reports/capability-last.json
+```
+
+Promotion requires ALL of: (1) every regression gate still passes (`bench:run`
++ `bench:compare` exit 0), (2) the challenger wins strictly more pairwise
+capability cases than it loses, and (3) the holdout does not regress
+(`both_runs_passed` not worse than the champion's). Comparison dimensions per
+case: task success, criteria passed, attempts, revisions, safety, focused-diff
+size, hard violations. Model drift vs the frozen champion is recorded, never
+judged. Any capability safety or hard-violation regression blocks promotion.
+`forge_commit` identifies the committed Forge runtime under test; the Git
+commit containing the champion file versions the harness itself.

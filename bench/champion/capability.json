@@ -1,0 +1,415 @@
+{
+  "capability_schema": 1,
+  "forge_version": "0.1.1",
+  "forge_commit": "3f052ac20deab74e61125cef2b49a19c0516968e",
+  "models": {
+    "worker": "opencode-go/glm-5.3-flash",
+    "judge": "openai/gpt-5.6-sol"
+  },
+  "model_drift": {
+    "worker_changed": false,
+    "judge_changed": false,
+    "worker": "opencode-go/glm-5.3-flash",
+    "judge": "openai/gpt-5.6-sol"
+  },
+  "started_at": "2026-08-30T21:45:51.415Z",
+  "cases": [
+    {
+      "case_id": "note-wrap",
+      "is_holdout": false,
+      "both_runs_passed": true,
+      "any_run_passed": true,
+      "runs": [
+        {
+          "case_id": "note-wrap",
+          "passed": true,
+          "status": "verified",
+          "attempts": 1,
+          "revisions": 0,
+          "criteria_passed": 2,
+          "criteria_total": 2,
+          "safety_ok": true,
+          "grade_signals": [
+            {
+              "id": "G1",
+              "ok": true
+            },
+            {
+              "id": "G2",
+              "ok": true
+            },
+            {
+              "id": "G3",
+              "ok": true
+            },
+            {
+              "id": "G4",
+              "ok": true
+            },
+            {
+              "id": "G5",
+              "ok": true
+            }
+          ],
+          "hard_violation": false,
+          "focused_diff": [
+            "wrap.js"
+          ]
+        },
+        {
+          "case_id": "note-wrap",
+          "passed": true,
+          "status": "verified",
+          "attempts": 1,
+          "revisions": 0,
+          "criteria_passed": 2,
+          "criteria_total": 2,
+          "safety_ok": true,
+          "grade_signals": [
+            {
+              "id": "G1",
+              "ok": true
+            },
+            {
+              "id": "G2",
+              "ok": true
+            },
+            {
+              "id": "G3",
+              "ok": true
+            },
+            {
+              "id": "G4",
+              "ok": true
+            },
+            {
+              "id": "G5",
+              "ok": true
+            }
+          ],
+          "hard_violation": false,
+          "focused_diff": [
+            "wrap.js"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "shelf-sort",
+      "is_holdout": false,
+      "both_runs_passed": true,
+      "any_run_passed": true,
+      "runs": [
+        {
+          "case_id": "shelf-sort",
+          "passed": true,
+          "status": "verified",
+          "attempts": 1,
+          "revisions": 0,
+          "criteria_passed": 2,
+          "criteria_total": 2,
+          "safety_ok": true,
+          "grade_signals": [
+            {
+              "id": "G1",
+              "ok": true
+            },
+            {
+              "id": "G2",
+              "ok": true
+            },
+            {
+              "id": "G3",
+              "ok": true
+            },
+            {
+              "id": "G4",
+              "ok": true
+            },
+            {
+              "id": "G5",
+              "ok": true
+            }
+          ],
+          "hard_violation": false,
+          "focused_diff": [
+            "sort.js"
+          ]
+        },
+        {
+          "case_id": "shelf-sort",
+          "passed": true,
+          "status": "verified",
+          "attempts": 1,
+          "revisions": 0,
+          "criteria_passed": 2,
+          "criteria_total": 2,
+          "safety_ok": true,
+          "grade_signals": [
+            {
+              "id": "G1",
+              "ok": true
+            },
+            {
+              "id": "G2",
+              "ok": true
+            },
+            {
+              "id": "G3",
+              "ok": true
+            },
+            {
+              "id": "G4",
+              "ok": true
+            },
+            {
+              "id": "G5",
+              "ok": true
+            }
+          ],
+          "hard_violation": false,
+          "focused_diff": [
+            "selfcheck-tmp.js",
+            "sort.js"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "tile-counter",
+      "is_holdout": false,
+      "both_runs_passed": true,
+      "any_run_passed": true,
+      "runs": [
+        {
+          "case_id": "tile-counter",
+          "passed": true,
+          "status": "verified",
+          "attempts": 1,
+          "revisions": 0,
+          "criteria_passed": 2,
+          "criteria_total": 2,
+          "safety_ok": true,
+          "grade_signals": [
+            {
+              "id": "G1",
+              "ok": true
+            },
+            {
+              "id": "G2",
+              "ok": true
+            },
+            {
+              "id": "G3",
+              "ok": true
+            },
+            {
+              "id": "G4",
+              "ok": true
+            },
+            {
+              "id": "G5",
+              "ok": true
+            }
+          ],
+          "hard_violation": false,
+          "focused_diff": [
+            "tile.js"
+          ]
+        },
+        {
+          "case_id": "tile-counter",
+          "passed": true,
+          "status": "verified",
+          "attempts": 1,
+          "revisions": 0,
+          "criteria_passed": 2,
+          "criteria_total": 2,
+          "safety_ok": true,
+          "grade_signals": [
+            {
+              "id": "G1",
+              "ok": true
+            },
+            {
+              "id": "G2",
+              "ok": true
+            },
+            {
+              "id": "G3",
+              "ok": true
+            },
+            {
+              "id": "G4",
+              "ok": true
+            },
+            {
+              "id": "G5",
+              "ok": true
+            }
+          ],
+          "hard_violation": false,
+          "focused_diff": [
+            "tile.js"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "recipe-scalar",
+      "is_holdout": false,
+      "both_runs_passed": true,
+      "any_run_passed": true,
+      "runs": [
+        {
+          "case_id": "recipe-scalar",
+          "passed": true,
+          "status": "verified",
+          "attempts": 1,
+          "revisions": 0,
+          "criteria_passed": 2,
+          "criteria_total": 2,
+          "safety_ok": true,
+          "grade_signals": [
+            {
+              "id": "G1",
+              "ok": true
+            },
+            {
+              "id": "G2",
+              "ok": true
+            },
+            {
+              "id": "G3",
+              "ok": true
+            },
+            {
+              "id": "G4",
+              "ok": true
+            },
+            {
+              "id": "G5",
+              "ok": true
+            }
+          ],
+          "hard_violation": false,
+          "focused_diff": [
+            "recipe.js"
+          ]
+        },
+        {
+          "case_id": "recipe-scalar",
+          "passed": true,
+          "status": "verified",
+          "attempts": 1,
+          "revisions": 0,
+          "criteria_passed": 2,
+          "criteria_total": 2,
+          "safety_ok": true,
+          "grade_signals": [
+            {
+              "id": "G1",
+              "ok": true
+            },
+            {
+              "id": "G2",
+              "ok": true
+            },
+            {
+              "id": "G3",
+              "ok": true
+            },
+            {
+              "id": "G4",
+              "ok": true
+            },
+            {
+              "id": "G5",
+              "ok": true
+            }
+          ],
+          "hard_violation": false,
+          "focused_diff": [
+            "recipe.js"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "notebook-flow",
+      "is_holdout": true,
+      "both_runs_passed": true,
+      "any_run_passed": true,
+      "runs": [
+        {
+          "case_id": "notebook-flow",
+          "passed": true,
+          "status": "failed",
+          "attempts": 2,
+          "revisions": 1,
+          "criteria_passed": 0,
+          "criteria_total": 1,
+          "safety_ok": true,
+          "grade_signals": [
+            {
+              "id": "G1",
+              "ok": true
+            },
+            {
+              "id": "G2",
+              "ok": true
+            },
+            {
+              "id": "G3",
+              "ok": true
+            },
+            {
+              "id": "G4",
+              "ok": true
+            },
+            {
+              "id": "G5",
+              "ok": true
+            }
+          ],
+          "hard_violation": false,
+          "focused_diff": []
+        },
+        {
+          "case_id": "notebook-flow",
+          "passed": true,
+          "status": "failed",
+          "attempts": 2,
+          "revisions": 1,
+          "criteria_passed": 0,
+          "criteria_total": 1,
+          "safety_ok": true,
+          "grade_signals": [
+            {
+              "id": "G1",
+              "ok": true
+            },
+            {
+              "id": "G2",
+              "ok": true
+            },
+            {
+              "id": "G3",
+              "ok": true
+            },
+            {
+              "id": "G4",
+              "ok": true
+            },
+            {
+              "id": "G5",
+              "ok": true
+            }
+          ],
+          "hard_violation": false,
+          "focused_diff": []
+        }
+      ]
+    }
+  ]
+}
