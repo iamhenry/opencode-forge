@@ -1,0 +1,8 @@
+{
+  "$comment": "Example plugin options for opencode-forge. Put this object as the second element of the plugin entry in opencode.json: [\"opencode-forge\", { ...options below... }]. Acceptance probes are declared per-call in success_criteria/additional_checks — no plugin-level verification list.",
+  "workerModel": "opencode-go/glm-5.3-flash",
+  "judgeModel": "openai/gpt-5.6-sol",
+  "commandTimeoutMs": 120000,
+  "evidenceMaxBytes": 48000,
+  "protectedPaths": ["vendor/**", "infrastructure/terraform/**"]
+}

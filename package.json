@@ -1,0 +1,62 @@
+{
+  "name": "opencode-forge",
+  "version": "0.1.0",
+  "description": "OpenCode V1 plugin exposing a single `forge` tool: fresh worker session -> forge-executed success-criterion probes -> payload-only independent judge (PASS / REVISE / REQUEST_CHECK over caller-predeclared checks), with a 2-revision cap, hard-violation protection, and terminal verified/escalated results.",
+  "type": "module",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "module": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./server": {
+      "types": "./src/server.ts",
+      "import": "./src/server.ts",
+      "default": "./src/server.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "forge.config.example.json"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "plugin",
+    "forge",
+    "worker",
+    "judge",
+    "agent",
+    "code-review"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iamhenry/opencode-forge.git"
+  },
+  "homepage": "https://github.com/iamhenry/opencode-forge#readme",
+  "bugs": {
+    "url": "https://github.com/iamhenry/opencode-forge/issues"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "build": "bun build src/index.ts --outdir dist --target bun"
+  },
+  "dependencies": {
+    "@opencode-ai/plugin": "1.18.14",
+    "@opencode-ai/sdk": "1.18.21",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
