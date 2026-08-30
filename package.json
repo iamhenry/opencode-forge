@@ -47,7 +47,9 @@
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "build": "bun build src/index.ts --outdir dist --target bun"
+    "build": "bun build src/index.ts --outdir dist --target bun",
+    "bench:run": "bun bench/run.ts",
+    "bench:compare": "bun bench/compare.ts"
   },
   "dependencies": {
     "@opencode-ai/plugin": "1.18.14",

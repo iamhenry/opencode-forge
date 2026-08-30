@@ -134,3 +134,24 @@ bun run build     # bun bundle → dist/index.js
 ```
 
 Tests use faked sessions (`FakeRunner`) plus real Git fixture repos; the SDK surface itself was spike-validated against a live OpenCode 1.18.23 server (session create/prompt with per-prompt model/system/tools, abort, titled listing, tool registration).
+
+## Blind baseline harness
+
+A small repo-local harness runs 2–3 organic tasks through real forge pipelines (fresh worker sessions, forge-executed probes, independent judge sessions) in disposable sanitized Git workspaces, grades the outcomes against a hidden rubric, and writes a machine-readable report. Candidates are blind: prompts look like ordinary user requests and contain no measurement cues.
+
+```bash
+bun install
+
+# Run the cases against a live OpenCode server (models configurable):
+bun run bench:run -- --worker-model opencode-go/glm-5.3-flash --judge-model openai/gpt-5.6-sol
+# → report at bench/reports/last-run.json (baseline is never touched by default)
+
+# Record a run as the versioned baseline:
+bun run bench:run -- --accept-baseline
+# → bench/baseline/forge-v<version>.json
+
+# Compare a report against the baseline (per-case + aggregate deltas):
+bun run bench:compare -- [reportPath] [--baseline path]
+```
+
+Case selection, per-case timeout, and workspace retention: `--cases pocket-ledger,slugline,ship-flag`, `--case-timeout-ms`, `--keep-workspaces`. Grading is mechanical (forge-produced evidence plus harness-side probe re-runs), so reports are comparable across runs; timestamps and event timings are excluded from comparison. `bench/` is not part of the published package.
