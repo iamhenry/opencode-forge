@@ -1,6 +1,6 @@
 {
   "name": "opencode-forge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OpenCode V1 plugin exposing a single `forge` tool: fresh worker session -> forge-executed success-criterion probes -> payload-only independent judge (PASS / REVISE / REQUEST_CHECK over caller-predeclared checks), with a 2-revision cap, hard-violation protection, and terminal verified/escalated results.",
   "type": "module",
   "license": "MIT",

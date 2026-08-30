@@ -54,7 +54,7 @@ Source-first: OpenCode installs plugin packages with **Bun**, which runs the Typ
 **Pin a ref for stability** — Bun resolves git specifiers to a commit, so append a tag or commit SHA:
 
 ```jsonc
-"plugin": [["github:iamhenry/opencode-forge#v0.1.0", { ... }]]       // tag
+"plugin": [["github:iamhenry/opencode-forge#v0.1.1", { ... }]]       // tag
 "plugin": [["github:iamhenry/opencode-forge#<commit-sha>", { ... }]] // exact commit
 ```
 

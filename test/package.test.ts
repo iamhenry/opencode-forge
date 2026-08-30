@@ -76,6 +76,36 @@ describe("source entries are Bun-loadable", () => {
     expect(typeof srv.validateContract).toBe("function");
     expect(srv.DEFAULT_CONFIG.workerModel).toBe("opencode-go/glm-5.3-flash");
   });
+
+  test("./server default is a V1 PluginModule ({ id, server }), matching readV1Plugin", async () => {
+    const srv = await import(exportPath("./server", "default"));
+    const mod = srv.default as { id?: unknown; server?: unknown };
+    expect(typeof mod).toBe("object");
+    expect(mod).not.toBeNull();
+    expect(mod.id).toBe("opencode-forge");
+    expect(typeof mod.server).toBe("function");
+    expect(mod.server).toBe(srv.Forge);
+  });
+
+  test("V1 detection matches server default and bypasses legacy export iteration; root default stays a function plugin", async () => {
+    // Mirrors OpenCode 1.18.23 loader logic: readV1Plugin detects a module as
+    // V1 when it is an object with a `server` function, and in that case it
+    // never iterates the module's exports (legacy path rejects non-function
+    // helper exports like DEFAULT_CONFIG / TerminalError).
+    const isV1Module = (m: unknown): boolean =>
+      typeof m === "object" && m !== null && typeof (m as { server?: unknown }).server === "function";
+
+    const srv = await import(exportPath("./server", "default"));
+    expect(isV1Module(srv.default)).toBe(true); // detected => legacy iteration skipped
+    // If the legacy path WERE (incorrectly) run, it would reject these helpers:
+    expect(typeof (srv as Record<string, unknown>).DEFAULT_CONFIG).toBe("object");
+    expect(typeof (srv as Record<string, unknown>).TerminalError).toBe("function"); // class = function, but runPipeline-less helpers prove the point
+    expect(typeof (srv as Record<string, unknown>).forgeArgShape).toBe("object");
+
+    const root = await import(exportPath(".", "default"));
+    expect(typeof root.default).toBe("function"); // function plugin form, unchanged
+    expect(isV1Module(root.default)).toBe(false);
+  });
 });
 
 describe("install/import smoke (local Git-working-tree source install, no dist)", () => {
